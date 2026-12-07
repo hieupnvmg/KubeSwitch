@@ -370,10 +370,13 @@ final class App: NSObject, NSApplicationDelegate, NSTableViewDataSource, NSTable
         let process = Process(); process.executableURL = URL(fileURLWithPath: "/usr/bin/ruby")
         process.arguments = [Bundle.main.resourcePath! + "/config.rb"] + args
         let output = Pipe(); process.standardOutput = output
-        process.standardError = FileHandle.nullDevice
+        let errors = Pipe(); process.standardError = errors
         try process.run()
         let data = output.fileHandleForReading.readDataToEndOfFile(); process.waitUntilExit()
-        guard process.terminationStatus == 0 else { throw NSError(domain: "KubeSwitch", code: 1, userInfo: [NSLocalizedDescriptionKey: "Không đọc được cấu hình. Kiểm tra quyền truy cập và định dạng YAML."]) }
+        let message = String(data: errors.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        guard process.terminationStatus == 0 else {
+            throw NSError(domain: "KubeSwitch", code: 1, userInfo: [NSLocalizedDescriptionKey: message.isEmpty ? "Bộ đọc kubeconfig không chạy được (mã \(process.terminationStatus))." : message])
+        }
         return data
     }
     @objc func depthChanged() {

@@ -2,9 +2,9 @@ require 'yaml'
 require 'json'
 
 def read_config(path)
-  raise 'File too large' if File.size(path) > 2_000_000
+  raise 'File vượt quá giới hạn 2 MB.' if File.size(path) > 2_000_000
   data = YAML.safe_load(File.read(path), [], [], false)
-  raise 'Invalid kubeconfig' unless data.is_a?(Hash) && data['contexts'].is_a?(Array) && data['clusters'].is_a?(Array)
+  raise 'Kubeconfig cần có danh sách clusters và contexts.' unless data.is_a?(Hash) && data['contexts'].is_a?(Array) && data['clusters'].is_a?(Array)
   data
 end
 
@@ -76,26 +76,57 @@ if ARGV[0] == 'scan'
   progress.call(root, true)
   emit.call(type: 'done', checked: checked, skipped: skipped, found: found)
 elsif ARGV[0] == 'build'
+  begin
   path, context = ARGV[1], ARGV[2]
   data = read_config(path)
-  raise 'Unknown context' unless data['contexts'].any? { |c| c['name'] == context }
+  raise 'Context đã chọn không còn trong file. Hãy quét lại.' unless data['contexts'].any? { |c| c.is_a?(Hash) && c['name'] == context }
   base = File.dirname(path)
   (data['clusters'] || []).each do |entry|
+    next unless entry.is_a?(Hash)
     cluster = entry['cluster'] || {}
+    raise 'Trường cluster phải là một mapping YAML.' unless cluster.is_a?(Hash)
     value = cluster['certificate-authority']
     cluster['certificate-authority'] = File.expand_path(value, base) if value.is_a?(String) && !value.empty?
   end
-  (data['users'] || []).each do |entry|
+  users = data['users'] || []
+  raise 'Trường users phải là danh sách YAML.' unless users.is_a?(Array)
+  users.each do |entry|
+    next unless entry.is_a?(Hash)
     user = entry['user'] || {}
+    raise 'Trường user phải là một mapping YAML.' unless user.is_a?(Hash)
     ['client-certificate', 'client-key', 'tokenFile'].each do |key|
       value = user[key]
       user[key] = File.expand_path(value, base) if value.is_a?(String) && !value.empty?
     end
-    command = user.dig('exec', 'command')
+    exec = user['exec']
+    # Some kubeconfig generators write exec as an empty scalar when unused.
+    if exec.nil? || exec == ''
+      user.delete('exec')
+      exec = nil
+    end
+    raise 'Trường users.user.exec phải là mapping YAML có command.' if exec && !exec.is_a?(Hash)
+    command = exec && exec['command']
     if command.is_a?(String) && command.include?('/') && !command.start_with?('/')
       user['exec']['command'] = File.expand_path(command, base)
     end
   end
   data['current-context'] = context
   puts YAML.dump(data)
+  rescue Errno::ENOENT
+    STDERR.puts 'File kubeconfig không còn tồn tại. Hãy chọn lại thư mục và quét lại.'
+    exit 1
+  rescue Errno::EACCES, Errno::EPERM
+    STDERR.puts 'macOS từ chối đọc file kubeconfig. Chọn lại thư mục bằng nút Chọn thư mục… và kiểm tra quyền đọc của file.'
+    exit 1
+  rescue Psych::SyntaxError => error
+    STDERR.puts "YAML không hợp lệ ở dòng #{error.line}, cột #{error.column}."
+    exit 1
+  rescue Psych::Exception
+    STDERR.puts 'YAML có alias hoặc kiểu dữ liệu chưa được hỗ trợ. Hãy xuất kubeconfig dạng YAML thuần.'
+    exit 1
+  rescue StandardError => error
+    messages = ['File vượt', 'Kubeconfig cần', 'Context đã', 'Trường ']
+    STDERR.puts(messages.any? { |prefix| error.message.start_with?(prefix) } ? error.message : "Không xử lý được cấu hình (#{error.class}).")
+    exit 1
+  end
 end
