@@ -6,6 +6,16 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     <channel>
         <title>KubeSwitch</title>
         <item>
+            <title>1.4.3</title>
+            <pubDate>Mon, 07 Dec 2026 11:43:06 +0700</pubDate>
+            <link>https://github.com/hieupnvmg/KubeSwitch</link>
+            <sparkle:version>8</sparkle:version>
+            <sparkle:shortVersionString>1.4.3</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <enclosure url="https://github.com/hieupnvmg/KubeSwitch/releases/download/v1.4.3/KubeSwitch-macOS.zip" length="2267337" type="application/octet-stream" sparkle:edSignature="/dpSU6DRpPDKO4zJHwN58ABM2VTp6kRoFcEa+WfT2YzrgbRLaF6SXzWvA9675vwMiJ2e3YSlgAxV4GS0LbYsCg=="/>
+        </item>
+        <item>
             <title>1.4.2</title>
             <pubDate>Wed, 04 Nov 2026 08:14:49 +0700</pubDate>
             <link>https://github.com/hieupnvmg/KubeSwitch</link>
@@ -25,19 +35,9 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
             <enclosure url="https://github.com/hieupnvmg/KubeSwitch/releases/download/v1.4.1/KubeSwitch-macOS.zip" length="1149183" type="application/octet-stream" sparkle:edSignature="ClJqiLH01moQT+uWTouPGOW97OoNtUQcmi4edGlilrsDvMVdBx1R9nsmyaB+spZSWf5J//aL/iYywTcDDhlmCw=="/>
         </item>
-        <item>
-            <title>1.4.0</title>
-            <pubDate>Wed, 28 Oct 2026 15:28:30 +0700</pubDate>
-            <link>https://github.com/hieupnvmg/KubeSwitch</link>
-            <sparkle:version>5</sparkle:version>
-            <sparkle:shortVersionString>1.4.0</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
-            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <enclosure url="https://github.com/hieupnvmg/KubeSwitch/releases/download/v1.4.0/KubeSwitch-macOS.zip" length="1149442" type="application/octet-stream" sparkle:edSignature="s/n6lLeRDoNhPmgXeXqblRLqtmCygEuXI+QyS6+atx6LAl/2qg2GQ+IF9aPdRvYo7JaoIkK/s2GHFprENWR/CA=="/>
-        </item>
     </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: L0jtETRjSf4ABixXyLqCydp1TrAHeusa4hLMrSjFmjX/RL5R88H0YeDr6dmAse9+H4M7zb/FxWfEJ9j9Q6k+Cw==
+edSignature: eJzu9BrWu8rV0iyQE0TS4MLenFmMm4mEwJSjLCQwT4lC48+eaErG026KPD7/LdBB7pRzFy0kcUYoe4U49z1tCw==
 length: 2684
 -->
